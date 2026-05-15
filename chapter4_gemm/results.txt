@@ -1,0 +1,27 @@
+CUDA_VISIBLE_DEVICES=0 ./gemm_compare
+===== GEMM Benchmark =====
+Shape: M=1024, N=1024, K=1024
+CPU GEMM time: 4751.82 ms
+
+[Naive CUDA GEMM]
+Correctness: PASS
+Time: 0.428954 ms
+GFLOPS: 5006.33
+
+[Shared Memory Tiled GEMM]
+Correctness: PASS
+Time: 0.332293 ms
+GFLOPS: 6462.62
+
+[cuBLAS SGEMM]
+Correctness: PASS
+Time: 0.0445872 ms
+GFLOPS: 48163.7
+
+===== Relative Performance =====
+Tiled / Naive speedup     : 1.29089x
+Tiled vs cuBLAS ratio     : 0.13418x (time ratio)
+Tiled GFLOPS / cuBLAS     : 13.418%
+
+======================================================
+======================================================

@@ -1,0 +1,18 @@
+./reduce_sum
+===== Reduce Sum Benchmark =====
+N = 16777216, BLOCK = 256
+CPU reference time: 16.6255 ms
+Naive Atomic => GPU: 1.84038e+07, CPU: 1.84549e+07, abs diff: 51162, rel diff: 0.00277227 [WARN]
+Shared Tree Reduce => GPU: 1.84547e+07, CPU: 1.84549e+07, abs diff: 206, rel diff: 1.11623e-05 [WARN]
+Warp Shuffle Reduce => GPU: 1.84547e+07, CPU: 1.84549e+07, abs diff: 204, rel diff: 1.1054e-05 [WARN]
+
+===== Timing (average over 100 runs) =====
+Naive Atomic         : 0.37503 ms
+Shared Tree Reduce   : 0.021504 ms
+Warp Shuffle Reduce  : 0.0209818 ms
+
+==========================================================================================================
+
+./two_pass_reduce
+CPU sum: 1.67772e+07
+GPU sum: 4.1943e+06

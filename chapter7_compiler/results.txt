@@ -1,0 +1,35 @@
+python3 triton_vector_add.py
+vector_add correctness: PASS
+torch add: 0.211 ms
+triton add: 0.213 ms
+
+===================================================
+
+二十一、这一章你最应该记住的 8 个结论
+结论1：Triton 的核心是 block-level 编程，不是 thread-level
+这是它和 CUDA 的本质差异之一。
+
+结论2：Triton 特别适合写 tile-based / fused kernel
+比如：
+
+softmax
+layernorm
+elementwise fusion
+attention 周边 kernel
+结论3：torch.compile 的关键不是 API，而是图能否完整捕获
+Graph break 是最核心问题之一。
+
+结论4：.item()、Python data-dependent control flow 常导致 graph break
+这是非常常见的坑。
+
+结论5：TorchInductor 在很多情况下会生成 Triton kernel
+所以 Triton 和 torch.compile 不是割裂的两套世界。
+
+结论6：torch.compile 不一定对所有模型都显著加速
+尤其是主耗时已在 cuBLAS/cuDNN 的大算子上时。
+
+结论7：TVM 更偏跨硬件编译与调度，XLA 更偏整图优化
+它们和 Triton / torch.compile 的关注层级不同。
+
+结论8：在 AI Infra 实践里，常见路线是“能自动编译先自动编译，不够再手写 Triton，再不够再写 CUDA”
+这是非常典型的工程路径。

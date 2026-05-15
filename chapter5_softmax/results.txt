@@ -1,0 +1,61 @@
+
+====================================================================
+十五、这一章你最应该记住的 7 个结论
+结论1：朴素 Softmax 可能数值溢出
+必须理解这一点，否则很多结果会直接错。
+
+结论2：Safe Softmax 的核心是减去最大值
+这是最基础、最重要的数值稳定技巧。
+
+结论3：Softmax 常常是 memory-bound
+优化重点常常不是算术，而是减少数据搬运。
+
+结论4：3-pass Softmax 正确但访存开销大
+这是常见 baseline。
+
+结论5：Online Softmax 是 FlashAttention 的前置知识
+你现在学的是后面 attention 优化的数学基础。
+
+结论6：Fusion 的本质是减少 kernel launch 和中间结果落地
+这在 Transformer 里非常重要。
+
+结论7：融合尤其适合 memory-bound 小算子链
+不是所有算子都同样受益，但 softmax 这类常常很适合。
+
+
+==============================================================
+
+
+CUDA_VISIBLE_DEVICES=0 ./softmax_compare
+===== Softmax Benchmark =====
+Shape: [4096, 1024]
+Naive CPU softmax first row first 3 values: -nan, -nan, -nan
+CPU safe softmax row sum range: [0.999998, 1]
+CPU safe softmax time: 19.1141 ms
+GPU safe softmax row sum range: [0.999998, 1]
+
+[GPU Safe Softmax 3-pass]
+Correctness: PASS
+Time: 0.0188621 ms
+GPU online softmax row sum range: [0.999998, 1]
+
+[GPU Online Softmax]
+Correctness: PASS
+Time: 0.0147866 ms
+GPU scale+softmax separate row sum range: [0.999999, 1]
+
+[Scale + Softmax Separate]
+Correctness: PASS
+Time: 0.0287437 ms
+GPU fused scale+softmax row sum range: [0.999999, 1]
+
+[Fused Scale + Softmax]
+Correctness: PASS
+Time: 0.0189235 ms
+
+===== Summary =====
+Safe Softmax          : 0.0188621 ms
+Online Softmax        : 0.0147866 ms
+Scale + Softmax split : 0.0287437 ms
+Scale + Softmax fused : 0.0189235 ms
+Fusion speedup        : 1.51894x

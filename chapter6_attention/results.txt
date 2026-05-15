@@ -1,0 +1,52 @@
+./attention_naive
+===== Naive Attention =====
+N=256, D=64
+CPU time: 6.74437 ms
+GPU time: 0.0193024 ms
+Correctness: PASS
+Materialized score matrix size: 0.25 MB
+
+
+说明是一个显存密集型任务
+==================================================================
+
+
+./flash_attention_toy
+===== FlashAttention Toy =====
+N=256, D=64, TILE_N=32
+CPU ref time: 6.96164 ms
+GPU toy flash time: 0.0646656 ms
+Correctness: PASS
+No materialized N x N score matrix.
+
+===============================================================================
+十七、这一章你最应该记住的 10 个结论
+结论1：标准 Attention 的核心瓶颈是中间 N×N 矩阵
+不是数学公式难，而是内存代价高。
+
+结论2：FlashAttention 没有把 Attention 复杂度从 O(N²) 变成 O(N)
+它优化的是 HBM 读写与中间物化，不是彻底消除两两相互作用。
+
+结论3：FlashAttention 的核心是 Tiling + Online Softmax
+这两者缺一不可。
+
+结论4：Online Softmax 让你可以按 tile 流式处理 score
+不需要先拿到完整一整行 score 再做 softmax。
+
+结论5：FlashAttention 的输出累加器也必须在线重标定
+这正是它比普通 softmax 更“难”的地方。
+
+结论6：V2 的主要价值是更好的并行切分与硬件利用
+它不是换了数学，而是换了更适合 GPU 的工作分配方式。
+
+结论7：V3 是更贴近 Hopper 硬件的实现
+WGMMA、TMA、异步流水线是核心关键词。
+
+结论8：Prefill 和 Decode 是两个不同问题
+不能拿同一套实现思路硬套。
+
+结论9：Decode 阶段的关键问题是 KV cache 访问
+这就是 Flash-Decoding / PagedAttention 存在的原因。
+
+结论10：PagedAttention 的核心是逻辑地址到物理 page 的映射
+这是 serving 系统里支持高效 KV 管理的关键。

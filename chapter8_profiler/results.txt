@@ -1,0 +1,51 @@
+python3 pytorch_profiler_demo.py
+device: cuda
+Using torch.compile ...
+/usr/local/lib/python3.10/dist-packages/torch/_inductor/compile_fx.py:150: UserWarning: TensorFloat32 tensor cores for float32 matrix multiplication available but not enabled. Consider setting `torch.set_float32_matmul_precision('high')` for better performance.
+  warnings.warn(
+step=0, loss=1.010582
+step=1, loss=1.011158
+step=2, loss=0.980520
+step=3, loss=0.980009
+step=4, loss=0.954809
+step=5, loss=0.934802
+step=6, loss=0.902927
+step=7, loss=0.878910
+step=8, loss=0.838268
+step=9, loss=0.771082
+step=10, loss=0.719090
+step=11, loss=0.686734
+step=12, loss=0.631811
+
+=== Top operators by CUDA time ===
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg       CPU Mem  Self CPU Mem      CUDA Mem  Self CUDA Mem    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                              Optimizer.step#AdamW.step         0.00%       0.000us         0.00%       0.000us       0.000us      43.897ms        32.32%      43.897ms       4.390ms           0 b           0 b           0 b           0 b            10  
+                                               aten::mm         1.86%       1.850ms         3.38%       3.357ms      47.952us      24.236ms        17.85%      24.236ms     346.222us           0 b           0 b           0 b           0 b            70  
+                                        train_iteration         0.00%       0.000us         0.00%       0.000us       0.000us      13.312ms         9.80%      13.312ms       1.331ms           0 b           0 b           0 b           0 b            10  
+                                 ampere_sgemm_128x64_tn         0.00%       0.000us         0.00%       0.000us       0.000us      12.728ms         9.37%      12.728ms     424.260us           0 b           0 b           0 b           0 b            30  
+void cutlass::Kernel<cutlass_80_simt_sgemm_128x256_8...         0.00%       0.000us         0.00%       0.000us       0.000us      10.074ms         7.42%      10.074ms     314.802us           0 b           0 b           0 b           0 b            32  
+void at::native::(anonymous namespace)::multi_tensor...         0.00%       0.000us         0.00%       0.000us       0.000us       9.642ms         7.10%       9.642ms     292.191us           0 b           0 b           0 b           0 b            33  
+void at::native::(anonymous namespace)::multi_tensor...         0.00%       0.000us         0.00%       0.000us       0.000us       9.565ms         7.04%       9.565ms     144.930us           0 b           0 b           0 b           0 b            66  
+                                aten::_foreach_addcdiv_         0.20%     200.092us         0.42%     422.507us      42.251us       8.764ms         6.45%       8.764ms     876.365us           0 b           0 b           0 b           0 b            10  
+                                    aten::_foreach_mul_         0.57%     571.016us         1.25%       1.239ms      61.973us       8.697ms         6.40%       8.697ms     434.859us           0 b           0 b           0 b           0 b            20  
+void at::native::(anonymous namespace)::multi_tensor...         0.00%       0.000us         0.00%       0.000us       0.000us       7.183ms         5.29%       7.183ms     217.675us           0 b           0 b           0 b           0 b            33  
+void at::native::(anonymous namespace)::multi_tensor...         0.00%       0.000us         0.00%       0.000us       0.000us       7.181ms         5.29%       7.181ms     217.614us           0 b           0 b           0 b           0 b            33  
+                                aten::_foreach_addcmul_         0.34%     334.212us         0.58%     578.437us      57.844us       6.531ms         4.81%       6.531ms     653.097us           0 b           0 b           0 b           0 b            10  
+                                   aten::_foreach_lerp_         0.18%     174.566us         0.42%     414.781us      41.478us       6.524ms         4.80%       6.524ms     652.447us           0 b           0 b           0 b           0 b            10  
+void cutlass::Kernel<cutlass_80_simt_sgemm_256x128_8...         0.00%       0.000us         0.00%       0.000us       0.000us       6.489ms         4.78%       6.489ms     324.436us           0 b           0 b           0 b           0 b            20  
+void at::native::(anonymous namespace)::multi_tensor...         0.00%       0.000us         0.00%       0.000us       0.000us       4.893ms         3.60%       4.893ms     148.272us           0 b           0 b           0 b           0 b            33  
+void at::native::(anonymous namespace)::multi_tensor...         0.00%       0.000us         0.00%       0.000us       0.000us       4.872ms         3.59%       4.872ms     147.646us           0 b           0 b           0 b           0 b            33  
+void at::native::(anonymous namespace)::multi_tensor...         0.00%       0.000us         0.00%       0.000us       0.000us       4.802ms         3.54%       4.802ms     145.520us           0 b           0 b           0 b           0 b            33  
+                                            aten::addmm         0.23%     229.698us         0.37%     369.386us      36.939us       4.500ms         3.31%       4.500ms     449.978us           0 b           0 b           0 b           0 b            10  
+                                    aten::_foreach_sqrt         0.34%     335.988us         1.11%       1.107ms     110.652us       4.448ms         3.28%       4.448ms     444.800us           0 b           0 b       1.88 Gb           0 b            10  
+                                    aten::_foreach_add_         0.33%     324.527us         0.71%     704.116us      35.206us       4.429ms         3.26%       4.429ms     221.471us           0 b           0 b           0 b           0 b            20  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 99.422ms
+Self CUDA time total: 135.807ms
+
+
+TensorBoard logs written to: ./tb_profiler_logs
+Run: tensorboard --logdir=./tb_profiler_logs
+

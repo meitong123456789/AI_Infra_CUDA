@@ -1,0 +1,92 @@
+./warp_divergence
+=== Warp Divergence Experiment ===
+No divergence kernel time: 0.0682701 ms
+Divergence kernel time   : 0.0682803 ms
+
+============
+你会看到：
+
+no_divergence_kernel 更规整
+divergence_kernel 因为 idx & 1 导致 warp 内线程走不同路径，通常更慢
+为什么这个例子好？
+因为它故意让 warp 中：
+
+一半线程进 if
+一半线程进 else
+这正是最典型的 warp divergence。
+
+==============================================================
+
+./memory_coalescing
+=== Memory Coalescing Experiment ===
+Coalesced access : 0.142756 ms
+Stride = 2       : 0.211517 ms
+Stride = 32      : 0.225085 ms
+
+
+通常你会看到：
+
+Coalesced access 最快
+Stride=2 变慢
+Stride=32 更慢
+因为：
+
+合并访问时，warp 内线程访问连续地址
+stride 增大后，地址越来越离散
+硬件难以把访存请求高效合并
+这是 CUDA 优化里最核心的性能来源之一。
+
+
+========================================================
+./bank_conflict
+=== Shared Memory Bank Conflict Experiment ===
+Transpose without padding : 0.155996 ms
+Transpose with padding    : 0.15274 ms
+
+
+你会对比：
+
+tile[32][32]
+tile[32][33]
+通常 +1 padding 会更好。
+
+原因：
+
+转置读取共享内存时，容易造成 bank conflict
+多一列 padding 改变地址映射
+从而减少冲突
+这是共享内存优化里的经典案例。
+
+
+========================================================================
+./atomic_vs_reduce
+=== Atomic vs Block Reduce Experiment ===
+Atomic per thread       : 21.2391 ms
+Block reduce + atomic   : 0.091095 ms
+Final sum               : 1.67772e+07
+
+你通常会看到：
+
+每个线程都 atomicAdd 很慢
+先 block 内 reduce，再一个 block 只 atomic 一次，明显更快
+因为 atomic 热点减少了很多：
+
+原方案：N 次 atomic
+新方案：gridDim 次 atomic
+这就是 CUDA 优化里非常常见的思路。
+
+
+================================================================
+
+./block_size_benchmark
+=== Block Size Benchmark ===
+Block 128 : 0.21119 ms
+Block 256 : 0.211077 ms
+Block 512 : 0.210913 ms
+
+你可能会发现：
+
+128 / 256 / 512 都能跑
+某一个值更快
+但不是“block 越大越快”
+这就是 occupancy 和资源平衡的第一层直觉。
